@@ -66,6 +66,41 @@ export interface SnapshotHeader {
   readonly shownOn: string;
   /** The snapshot this one corrects (same file and event type), or null (plan answer 9.2). */
   readonly follows: string | null;
+  /**
+   * An annual review only (docs/plans/evidence.md 6.3): what was confirmed in
+   * the review and what was left open. Absent on every other event type.
+   * Part of the header leaf, so it is sealed with the rest.
+   */
+  readonly review?: SnapshotReview;
+}
+
+/** How each recorded fact stands in an annual review: confirmed with the same value, changed, or not confirmed (6.2 step 1). */
+export type ReviewFactOutcome = "unchanged" | "changed" | "not-confirmed";
+/** Each evidence category of the checklist: a record added in the review, or left as it was (6.3). */
+export type ReviewEvidenceOutcome = "recorded" | "left-as-is";
+
+/**
+ * One recorded fact in the review. For a fact confirmed or changed in the
+ * review: who recorded the claim and when; for "unchanged", also the original
+ * source and its date (the fact came in then, never on the confirmation date).
+ */
+export interface ReviewFactEntry {
+  readonly key: string;
+  readonly outcome: ReviewFactOutcome;
+  readonly by?: string;
+  readonly at?: string;
+  readonly confirms?: { readonly source: string; readonly recordedAt: string };
+}
+
+export interface SnapshotReview {
+  /** The year reviewed: the event date's year. */
+  readonly year: number;
+  /** Facts and records count as confirmed in this review from this instant (ISO, UTC). */
+  readonly since: string;
+  /** Every recorded fact of the file, by its tag key ("core-declared-residence" for the declared country of residence). */
+  readonly facts: readonly ReviewFactEntry[];
+  /** Every evidence category of the file's checklist when sealed. */
+  readonly evidence: readonly { readonly category: string; readonly outcome: ReviewEvidenceOutcome }[];
 }
 
 /** One condition of a rule and what the file recorded for its tag: a reference, never a verdict (D7). */
