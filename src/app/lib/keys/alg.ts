@@ -18,6 +18,8 @@ export const ALG = {
   personKey: "sig-v2:ed25519",
   /** Content under a DEK (2.5): AES-256-GCM, random 96-bit nonce, aad naming the object. */
   content: "aead-v1:aes256gcm",
+  /** A document's bytes or record, padded and in 1 MiB chunks (documents.md 4): HKDF-SHA-256 key per encryption, AES-256-GCM per chunk. */
+  chunked: "stream-v1:hkdfsha256-aes256gcm-1m",
   /** Salted claim commitment (docs/plans/facts.md 1.2): SHA-256 over a label, a 32-byte salt and the claim in JCS. */
   commitment: "cm-v1",
   /** SHA-256 of a raw public key, first 150 bits as 6 groups of 5 Crockford base32 characters: the firm's security code (its signing key) and pins. */
